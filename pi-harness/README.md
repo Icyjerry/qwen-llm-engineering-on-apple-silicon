@@ -1,5 +1,7 @@
 # 使用 pi-qwen
 
+**简体中文** · [English](README.en.md)
+
 `pi-qwen` 是 Pi 的可选入口。可以把本目录临时加入当前 shell 的 PATH，再切换到自己的项目。原生 `pi` 命令仍可单独启动。
 
 ```sh

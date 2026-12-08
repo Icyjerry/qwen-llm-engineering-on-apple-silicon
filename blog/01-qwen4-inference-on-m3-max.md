@@ -1,6 +1,6 @@
 # 在 M3 Max 上优化 Qwen4 推理
 
-*[Local LLM Engineering on Apple Silicon](../README.md) · Part I — Optimizing Qwen4 Inference on M3 Max*
+*[Local LLM Engineering on Apple Silicon](../README.md) · Part I — Optimizing Qwen4 Inference on M3 Max · [Read in English](01-qwen4-inference-on-m3-max.en.md)*
 
 Qwen4 发布后，我在本地大模型社区看到了不少有意思的推理优化实验。我读到的大部分都在 NVIDIA GPU 上做。DFlash2 的作者就用一张 GB300，在 64 路并发下测了草稿模型每步能走多远。我手边是一台 16 核 CPU、40 核 GPU、64 GB 统一内存的 M3 Max MacBook Pro，平常只有我自己在用。我想知道，这台机器跑一个会话，能做到什么程度。[DFlash2 模型卡与评测设置](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
 

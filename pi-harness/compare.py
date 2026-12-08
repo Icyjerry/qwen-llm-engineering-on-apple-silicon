@@ -45,13 +45,13 @@ def normalize(row):
 
 
 def totals(rows):
-    wall = sum(r["wall_s"] for r in rows)
+    wall = math.fsum(r["wall_s"] for r in rows)
     out = {"runs": len(rows), "passed": sum(r["passed"] for r in rows), "wall_s": wall}
     if rows and all("tokens" in r for r in rows):
         out["tokens"] = sum(r["tokens"] for r in rows)
         out["end_to_end_tps"] = out["tokens"] / wall
     if rows and all("decode_s" in r and "decode_tokens" in r for r in rows):
-        out["pooled_decode_tps"] = sum(r["decode_tokens"] for r in rows) / sum(r["decode_s"] for r in rows)
+        out["pooled_decode_tps"] = sum(r["decode_tokens"] for r in rows) / math.fsum(r["decode_s"] for r in rows)
     return out
 
 

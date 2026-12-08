@@ -1,6 +1,6 @@
 # 为本地大模型定制 Pi Harness
 
-*[Local LLM Engineering on Apple Silicon](../README.md) · Part II — Customizing Pi for Local LLMs*
+*[Local LLM Engineering on Apple Silicon](../README.md) · Part II — Customizing Pi for Local LLMs · [Read in English](02-customizing-pi-for-local-llms.en.md)*
 
 把 Qwen4 跑顺以后，我想把 Pi 留在终端里，平时用它读源码、核对实验，偶尔把一件要跑很久的事交给它。三种用法对一个助手的要求相当不同。读代码时，我想看它引用的那一行。核对实验时，我想知道它有没有把失败的样本算进去。离开电脑一阵再回来，我首先关心的则是磁盘上留下了什么，还有哪项检查没过。
 

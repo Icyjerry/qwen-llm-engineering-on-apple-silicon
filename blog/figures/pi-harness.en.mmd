@@ -1,0 +1,50 @@
+---
+config:
+  theme: base
+  fontFamily: 'Arial, sans-serif'
+  themeVariables:
+    fontFamily: 'Arial, sans-serif'
+    fontSize: '17px'
+    lineColor: '#526978'
+    edgeLabelBackground: '#ffffff'
+    primaryTextColor: '#1e303b'
+  flowchart:
+    htmlLabels: true
+    curve: linear
+    nodeSpacing: 23
+    rankSpacing: 27
+    padding: 11
+---
+flowchart TD
+    accTitle: Three paths through pi-qwen
+    accDescr: Interactive sessions use Pi's native loop. Deterministic commands read files directly. The runner checks the workspace and can retry with a diagnostic.
+    E(["Terminal · pi-qwen"])
+    H["compare / code<br/>Statistics and source lookup"]
+    P["Native Pi agent loop"]
+    R["run · resumable runner<br/>Task, session and budget"]
+    M["Local Qwen4<br/>oMLX → Splash"]
+    T["Pi tools<br/>Files and shell"]
+    W[("Project workspace")]
+    C["Independent acceptance check"]
+    F(["Done"])
+    D["Repair with the diagnostic<br/>Same or fresh Pi session"]
+
+    E --> H
+    E -->|Interactive| P
+    E --> R
+    R -->|Start or resume| P
+    P <-->|Requests and replies| M
+    P <-->|Calls and results| T
+    H -.->|Read| W
+    T <-->|Read and write| W
+    R -->|After Pi returns| C
+    W -.->|Current artifacts| C
+    C -->|Pass| F
+    C -->|Fail with budget left| D
+
+    classDef native fill:#edf2f8,stroke:#536d88,color:#1e303b,stroke-width:1.5px
+    classDef local fill:#eaf5f2,stroke:#23776c,color:#1e303b,stroke-width:1.5px
+    classDef neutral fill:#f5f7f8,stroke:#71838d,color:#1e303b,stroke-width:1.5px
+    class H,R,C,D local
+    class P,M,T native
+    class E,W,F neutral

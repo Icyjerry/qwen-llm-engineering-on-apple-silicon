@@ -1,5 +1,7 @@
 # 复现实验
 
+**简体中文** · [English](REPRODUCING.en.md)
+
 如果只想核对文章，先走第一节。后面的命令才会调用模型、编译 Metal 或训练草稿。除注明之处，命令均从仓库根目录执行，输出写进被 Git 忽略的 `reproduction-output/`。
 
 ## 用公开数据复算
@@ -28,9 +30,9 @@ python3 -B blog/figures/check_oracle.py
 - 相对用时只对同题、同轮配对。失败也计入“全部运行耗时”，双方均通过的子集另外列出。树回放的原版与重排始终读取同一前缀，Oracle 可以看已知续文。
 - 四份个人日常会话只贡献汇总数字。99 次先前的性能实验与本轮 118 条运行有不同的采集范围；主对照 44 条属于这 118 条。请按 `round` 和 `variant` 选实验组。[样本来源](pi-harness/evaluation/results/usage.json) · [评测方法](pi-harness/evaluation/METHODS.md)
 
-## 重画六张图
+## 重画文章和 README 的图
 
-四张推理图和 Harness 的逐题耗时图使用 Matplotlib。后者把 44 次实测按任务和配置各取两轮平均，画成 11 对点。需要中文字体，可通过 `QWEN_FIGURE_FONT` 指向本机的字体文件。
+四张推理图、Harness 的逐题耗时图和首页的两组对照图使用 Matplotlib。逐题耗时图把 44 次实测按任务和配置各取两轮平均，画成 11 对点。需要中文字体，可通过 `QWEN_FIGURE_FONT` 指向本机的字体文件。
 
 ```sh
 python3 -m venv .venv
@@ -38,7 +40,10 @@ python3 -m venv .venv
 python -m pip install matplotlib
 python -B blog/figures/draw_inference.py
 python -B blog/figures/draw_harness.py
+python -B blog/figures/draw_overview.py
 ```
+
+三个绘图命令加上 `--lang en` 即可生成对应的英文版。英文架构图也有单独的 [Mermaid 图源](blog/figures/pi-harness.en.mmd)。
 
 Harness 架构图的 Mermaid 源文件带有节点、路径、配色和中文替代说明。装有 Mermaid CLI 和 Chromium 的环境可以直接出图，字体和渲染器版本会影响排版。[架构图源](blog/figures/pi-harness.mmd)
 
