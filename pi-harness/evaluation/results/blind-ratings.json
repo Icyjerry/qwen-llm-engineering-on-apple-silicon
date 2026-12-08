@@ -1,0 +1,86 @@
+[
+  {
+    "case": "vectorhold",
+    "round": "main1",
+    "variant": "stock",
+    "ratings": [
+      1,
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "vectorhold",
+    "round": "main2",
+    "variant": "stock",
+    "ratings": [
+      1,
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "vectorhold",
+    "round": "main1",
+    "variant": "personal",
+    "ratings": [
+      1,
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "vectorhold",
+    "round": "main2",
+    "variant": "personal",
+    "ratings": [
+      1,
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "claim",
+    "round": "main1",
+    "variant": "personal",
+    "ratings": [
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "claim",
+    "round": "main1",
+    "variant": "stock",
+    "ratings": [
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "claim",
+    "round": "main2",
+    "variant": "stock",
+    "ratings": [
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "case": "claim",
+    "round": "main2",
+    "variant": "personal",
+    "ratings": [
+      2,
+      2,
+      2
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "graphlibdev": {
+    "graphlib_src.py": "905c5e625e19dd472d4e960518f51e640b7ee44788cab81cad5bc4a9baaa011b"
+  },
+  "packaging": {
+    "packaging/tags.py": "00d607671610569f4194e41838753902b0cd548a53165e0a95ba1c6150569c5b",
+    "packaging/_musllinux.py": "67ab308c7dcc03b5d2dea5e798c37b40f86a3f77e7a18234790d7c7bdf878001",
+    "packaging/dependency_groups.py": "5d92005452bdb871b84421a9ae6267dd522751631eb3185afe4cad26e30ef5e6",
+    "packaging/metadata.py": "72b021d04dc654656a3e5bba11d445b1a1be63a518ce74d4aa3b8629118fbfa7",
+    "packaging/version.py": "31cbbb4dfe98d62d20438157bf8b7483c71b2f98e8004b218e0229cffdaf2122",
+    "packaging/direct_url.py": "78a99b0e23cfd6c2d5e0c8ff902499aaa927ac8c953bd4abec9a45f0a0a3a785",
+    "packaging/pylock.py": "1bfd609dc4e60db44b6358e8e150c8f54c3e6f9204ae1fd0f55fc16d5253983f",
+    "packaging/__init__.py": "42130474fbb65e882b2735774b42964bab7b97423d93c11e0d1265e1f9f0f3bb",
+    "packaging/_parser.py": "29fda7b03c38739e17f36a58f1b6b8174d81bdee8eca018c0232fe05e82a71ec",
+    "packaging/utils.py": "33bf8930a89cdac3f562d57ff1a5bb795181fb1dc00ee282892aec55e09dd94a",
+    "packaging/requirements.py": "43e05d107556e4aefce46057b7b45c3f8504b1d20a5a8585aa5ac78d1e16579d",
+    "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+    "packaging/markers.py": "422c4155c6fd0f61e3c04622ba1a4d91baa4f739cf45b53cccd5f4911d5122b5",
+    "packaging/errors.py": "ea17c461701ff2ffc817ae7e94569d24e30889e04fdb120ab721178c6d67188b",
+    "packaging/_manylinux.py": "1dfea707470eadac84b3debea77a085c08069c5aaebf6d033b997ea36fd79efd",
+    "packaging/_tokenizer.py": "b455365abf996497406e45cb109a3ba9440325a2247dfb7d0ea6a27e210d0fb0",
+    "packaging/specifiers.py": "dd705c4ac966f984041043bfcebbf817a751e70471b3812b26f274be33417c63",
+    "packaging/_elffile.py": "fac2a4a6d62acd8c36fb1dd007225ae66078adf3d6bb5a719191d1c755801426",
+    "packaging/licenses/__init__.py": "fc9c745d1883ff9f296a5b169f22eb2ee879f59a4608f20f5cb29d668f4e26f4",
+    "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68"
+  }
+}

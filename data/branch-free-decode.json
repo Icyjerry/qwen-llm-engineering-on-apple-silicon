@@ -1,0 +1,152 @@
+{
+  "all": {
+    "stock": {
+      "windows": 14,
+      "tokens": 3554,
+      "cycles": 856,
+      "decode_seconds": 23.286582619999997,
+      "full_tps": 152.62007560300407,
+      "steady_tps": 153.05113412387246,
+      "per_cycle": 4.149532710280374,
+      "ms_per_cycle": 27.203951658878502,
+      "short_cycles": 0
+    },
+    "moves3": {
+      "windows": 14,
+      "tokens": 3582,
+      "cycles": 818,
+      "decode_seconds": 21.234271040000003,
+      "full_tps": 168.68956759817263,
+      "steady_tps": 169.29836766729565,
+      "per_cycle": 4.371638141809291,
+      "ms_per_cycle": 25.95876655256724,
+      "short_cycles": 0
+    },
+    "relative": {
+      "full_tps": 1.1052908140143278,
+      "steady_tps": 1.1061555906555611,
+      "per_cycle": 1.0535254080486356,
+      "ms_per_cycle": 0.9542277856568359
+    }
+  },
+  "graph": {
+    "stock": {
+      "windows": 8,
+      "tokens": 2610,
+      "cycles": 640,
+      "decode_seconds": 17.603742529999998,
+      "full_tps": 148.26392714799607,
+      "steady_tps": 148.3580120234413,
+      "per_cycle": 4.075,
+      "ms_per_cycle": 27.505847703125,
+      "short_cycles": 0
+    },
+    "moves3": {
+      "windows": 8,
+      "tokens": 2608,
+      "cycles": 618,
+      "decode_seconds": 15.919790410000001,
+      "full_tps": 163.82125221710126,
+      "steady_tps": 163.9735933128582,
+      "per_cycle": 4.216828478964401,
+      "ms_per_cycle": 25.76017865695793,
+      "short_cycles": 0
+    },
+    "relative": {
+      "full_tps": 1.104929940602315,
+      "steady_tps": 1.1052560699381007,
+      "per_cycle": 1.0348045347151904,
+      "ms_per_cycle": 0.936534621110087
+    }
+  },
+  "lantern": {
+    "stock": {
+      "windows": 6,
+      "tokens": 944,
+      "cycles": 216,
+      "decode_seconds": 5.68284009,
+      "full_tps": 166.11412340479916,
+      "steady_tps": 167.81933966091017,
+      "per_cycle": 4.37037037037037,
+      "ms_per_cycle": 26.30944486111111,
+      "short_cycles": 0
+    },
+    "moves3": {
+      "windows": 6,
+      "tokens": 974,
+      "cycles": 200,
+      "decode_seconds": 5.31448063,
+      "full_tps": 183.2728478681086,
+      "steady_tps": 185.5189410336662,
+      "per_cycle": 4.85,
+      "ms_per_cycle": 26.57240315,
+      "short_cycles": 0
+    },
+    "relative": {
+      "full_tps": 1.1032947958404224,
+      "steady_tps": 1.1054681862562397,
+      "per_cycle": 1.1097457627118643,
+      "ms_per_cycle": 1.009994824682811
+    }
+  },
+  "thinking": {
+    "stock": {
+      "windows": 6,
+      "tokens": 1816,
+      "cycles": 494,
+      "decode_seconds": 13.46059962,
+      "full_tps": 134.91226626351434,
+      "steady_tps": 134.9984730273051,
+      "per_cycle": 3.6761133603238867,
+      "ms_per_cycle": 27.248177368421054,
+      "short_cycles": 0
+    },
+    "moves3": {
+      "windows": 6,
+      "tokens": 1820,
+      "cycles": 490,
+      "decode_seconds": 12.50502453,
+      "full_tps": 145.54149779024863,
+      "steady_tps": 145.63516722851696,
+      "per_cycle": 3.7142857142857144,
+      "ms_per_cycle": 25.520458224489797,
+      "short_cycles": 0
+    },
+    "relative": {
+      "full_tps": 1.078786249917209,
+      "steady_tps": 1.0787912186166762,
+      "per_cycle": 1.0103838892385149,
+      "ms_per_cycle": 0.9365932216099865
+    }
+  },
+  "answer_or_tool": {
+    "stock": {
+      "windows": 8,
+      "tokens": 1738,
+      "cycles": 362,
+      "decode_seconds": 9.825983,
+      "full_tps": 176.87797750108055,
+      "steady_tps": 178.06129417064903,
+      "per_cycle": 4.795580110497237,
+      "ms_per_cycle": 27.14359944751381,
+      "short_cycles": 0
+    },
+    "moves3": {
+      "windows": 8,
+      "tokens": 1762,
+      "cycles": 328,
+      "decode_seconds": 8.72924651,
+      "full_tps": 201.85018237043693,
+      "steady_tps": 203.64867357657593,
+      "per_cycle": 5.353658536585366,
+      "ms_per_cycle": 26.613556432926828,
+      "short_cycles": 0
+    },
+    "relative": {
+      "full_tps": 1.1411832339003527,
+      "steady_tps": 1.1436998395698768,
+      "per_cycle": 1.1163734966842755,
+      "ms_per_cycle": 0.9804726334982985
+    }
+  }
+}

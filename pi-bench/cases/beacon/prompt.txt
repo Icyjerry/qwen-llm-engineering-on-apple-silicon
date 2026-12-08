@@ -1,0 +1,7 @@
+给现有 Go 命令行塔防小游戏《萤塔守望》加一个确定性的战斗回放，供关卡设计师试不同布塔方案。直接改项目并加测试，保留 ShotDamage 和旧版单次伤害 JSON 的行为。仅使用标准库。
+
+新增波次输入 {"route":道路长度,"ticks":要模拟的时钟数,"creeps":[{"id":"a","at":刷出时刻,"hp":生命,"armor":护甲,"speed":每拍移动距离}],"towers":[{"id":"b","position":坐标,"range":射程,"damage":攻击,"cooldown":攻击间隔}]}。两类 id 各自唯一且非空。route、hp、speed、damage、cooldown 为正整数，ticks、at、armor、range 为非负整数，塔坐标属于 [0,route)。非法输入让 CLI 非零退出且 stdout 不写 JSON。
+
+从第 0 拍模拟到第 ticks-1 拍。先在位置 0 刷出本拍的敌人，再让所有已就绪的塔根据同一份场面独立瞄准。射程包含端点，优先位置最大的敌人，同位置取 id 字典序小的。每发单独调用 ShotDamage 再合并伤害，同拍多塔可以集火同一个目标，过量伤害不转移。开局所有塔就绪，开火后下次可开火在当前拍加 cooldown，无目标时继续就绪。结算死亡后，其余敌人前进 speed，达到或超过 route 即逃脱。
+
+新增波次输出 {"shots":[{"tick":0,"tower":"b","creep":"a","damage":2}],"killed":["a"],"escaped":[],"alive":[{"id":"c","position":2,"hp":3}]}。shots 按拍再按塔 id，killed、escaped 分别按拍再按敌人 id，alive 按敌人 id。尚未刷出的敌人不列入 alive，所有空集合编码成 []。相同输入得到相同输出。把战斗逻辑放在可独立测试的 Go 函数中。请覆盖集火、冷却、目标选择和边界，并跑过 go test ./...。

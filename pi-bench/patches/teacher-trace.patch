@@ -1,0 +1,252 @@
+diff --git a/dev/benchmarks/teacher_logits.mm b/dev/benchmarks/teacher_logits.mm
+index 78bef37..add2393 100644
+--- a/dev/benchmarks/teacher_logits.mm
++++ b/dev/benchmarks/teacher_logits.mm
+@@ -59,6 +59,7 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <filesystem>
+ #include <fstream>
+@@ -191,13 +192,27 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+   request.id = id;
+   request.prompt.assign(prompt.begin(), prompt.end());
+   request.maxNewTokens = window.rows + 2 * kRows;
+-  ThinkingBudget budget{0, {forced.begin(), forced.end()}, sentinel};
+-  budget.end.push_back(sentinel);
+-  require(!budget.unusable(), "the forced ids cannot form a thinking end");
+-  request.thinkingBudget = std::move(budget);
++  const bool selectorTrace = std::getenv("SPLASH_PI_SELECTOR_TRACE") != nullptr;
++  if (selectorTrace) {
++    request.maxNewTokens = 65536 - start;
++  } else {
++    ThinkingBudget budget{0, {forced.begin(), forced.end()}, sentinel};
++    budget.end.push_back(sentinel);
++    require(!budget.unusable(), "the forced ids cannot form a thinking end");
++    request.thinkingBudget = std::move(budget);
++  }
+   executor.beginColdRequest(request.modelView(), 0);
+ 
+-  WindowLogits logits(window.rows + 1, vocabulary);
++  const bool train = std::getenv("SPLASH_PI_TRAIN_ROWS") != nullptr;
++  std::ofstream examples;
++  if (train || selectorTrace) {
++    examples.exceptions(std::ios::badbit | std::ios::failbit);
++    examples.open(output + "-" + std::to_string(window.end) + (selectorTrace ? ".trees" : ".blocks"), std::ios::binary);
++  }
++  const auto write = [&](const auto &values) {
++    examples.write(reinterpret_cast<const char *>(values.data()), values.size() * sizeof(values[0]));
++  };
++  WindowLogits logits(train || selectorTrace ? 0 : window.rows + 1, vocabulary);
+   const auto started = std::chrono::steady_clock::now();
+   const uint32_t chunk = executor.commandLimits().commandRows;
+   for (uint32_t offset = 0; offset < start;) {
+@@ -210,7 +225,7 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+     require(results.size() == 1 && results[0].failure.empty() && results[0].consumedPromptTokens == count,
+             "prefill failed: " + (results.empty() ? std::string("no result") : results[0].failure));
+     offset += count;
+-    if (offset == start)
++    if (offset == start && !selectorTrace)
+       require(results[0].firstToken == forced[0], "the prefill did not select the first forced id");
+   }
+   if (captureWidth) {
+@@ -224,11 +239,11 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+     file.write(reinterpret_cast<const char *>(rows.data()), static_cast<std::streamsize>(rows.size() * sizeof(float)));
+     require(static_cast<bool>(file), "cannot write " + path);
+   }
+-  logits.put(0, model::RuntimeInstrumentation::lastLogits(executor, 0).first(vocabulary), forced[0]);
++  if (!train && !selectorTrace) logits.put(0, model::RuntimeInstrumentation::lastLogits(executor, 0).first(vocabulary), forced[0]);
+   const double prefillSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+ 
+   uint32_t position = start;
+-  for (uint32_t cycle = 0; cycle < window.rows / kRows; ++cycle) {
++  for (uint32_t cycle = 0; selectorTrace ? position < window.end + kRows : cycle < window.rows / kRows; ++cycle) {
+     BatchPlan plan{.kind = WorkKind::Decode, .items = {{id, 0}}, .decodeStage = DecodeStage::Regular};
+     ModelBatchItem item{id, position, 0, pages, 1};
+     item.windowTables = windowTables;
+@@ -238,6 +253,41 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+     // A cycle emits its anchor and the ids its rows retained before the next
+     // anchor: every row's, when the forcing held.
+     const std::vector<uint32_t> &emitted = results[0].outputTokens;
++    if (selectorTrace) {
++      using I = model::RuntimeInstrumentation;
++      const auto tree = I::lastVerifiedTree(executor, 0);
++      const auto lattice = I::lastDraftLattice(executor, 0, 1);
++      const auto hidden = I::lastDraftTrainingRows(executor).normalized;
++      const auto chain = I::lookupChain(executor, id);
++      const auto rows = I::lastLogits(executor, 0);
++      require(!tree.tokens.empty() && tree.tokens.size() <= kRows && !emitted.empty() &&
++              chain.size() < model::ExecutionLimits::targetVerifyRows, "unexpected selector trace geometry: " +
++              std::to_string(tree.tokens.size()) + " rows, " + std::to_string(chain.size()) + " lookup tokens");
++      write(std::array<uint32_t, 7>{position, static_cast<uint32_t>(emitted.size()), results[0].outputTokensWithoutKv,
++                                    I::lastRetainedRows(executor, 0), static_cast<uint32_t>(chain.size()),
++                                    results[0].acceptedDraftTokens, static_cast<uint32_t>(tree.tokens.size())});
++      std::array<uint32_t, kRows + 1> outputIds{};
++      require(emitted.size() <= outputIds.size(), "too many output tokens");
++      std::copy(emitted.begin(), emitted.end(), outputIds.begin());
++      std::array<uint32_t, kRows> verifiedIds{}, parents{};
++      parents.fill(SPLASH_TREE_ROOT);
++      std::copy(tree.tokens.begin(), tree.tokens.end(), verifiedIds.begin());
++      std::copy(tree.parents.begin(), tree.parents.end(), parents.begin());
++      write(outputIds); write(verifiedIds); write(parents);
++      std::array<uint32_t, kRows> winners{};
++      for (uint32_t row = 0; row < tree.tokens.size(); ++row) {
++        const auto scores = rows.subspan(uint64_t{row} * vocabulary, vocabulary);
++        winners[row] = static_cast<uint32_t>(std::max_element(scores.begin(), scores.end()) - scores.begin());
++      }
++      write(winners);
++      std::array<uint32_t, model::ExecutionLimits::targetVerifyRows - 1> lookup{};
++      std::copy(chain.begin(), chain.end(), lookup.begin());
++      write(lookup); write(tree.lookupRates); write(lattice.candidates); write(lattice.unary);
++      write(lattice.edges); write(lattice.selectorHidden); write(hidden.subspan(hidden.size() / kRows));
++      position += emitted.size() - results[0].outputTokensWithoutKv;
++      if (results[0].finished || results[0].outputTokensWithoutKv) break;
++      continue;
++    }
+     require(emitted.size() == kRows && results[0].outputTokensWithoutKv == 0 &&
+                 std::ranges::equal(emitted, tokens.subspan(position, kRows)),
+             "decode cycle " + std::to_string(cycle) + " did not retain the forced ids");
+@@ -245,6 +295,33 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+       writeDraftLattice(executor, output + "-" + std::to_string(window.end) + ".draft.json", position,
+                         tokens[position]);
+     const std::span<const float> rows = model::RuntimeInstrumentation::lastLogits(executor, 0);
++    if (train) {
++      require(model::RuntimeInstrumentation::lastVerifyRows(executor, 0) == kRows, "training needs all verify rows");
++      const auto lattice = model::RuntimeInstrumentation::lastDraftLattice(executor, 0, 1);
++      const auto features = model::RuntimeInstrumentation::lastDraftTrainingRows(executor);
++      write(std::array<uint32_t, 1>{position});
++      write(tokens.subspan(position, kRows));
++      for (uint32_t row = 0; row + 1 < kRows; ++row) {
++        const auto scores = rows.subspan(uint64_t{row} * vocabulary, vocabulary);
++        std::array<uint32_t, 16> ids{};
++        std::array<float, 16> values{};
++        values.fill(-std::numeric_limits<float>::infinity());
++        for (uint32_t token = 0; token < vocabulary; ++token) {
++          if (scores[token] <= values.back()) continue;
++          size_t i = values.size() - 1;
++          for (; i && scores[token] > values[i - 1]; --i) {
++            values[i] = values[i - 1]; ids[i] = ids[i - 1];
++          }
++          values[i] = scores[token]; ids[i] = token;
++        }
++        write(ids); write(values);
++      }
++      write(lattice.candidates); write(lattice.unary);
++      write(features.intermediate); write(features.dynamic);
++      write(features.residualAfterConvolution); write(features.normalized);
++      position += kRows;
++      continue;
++    }
+     for (uint32_t row = 0; row < kRows; ++row)
+       logits.put(1 + cycle * kRows + row, rows.subspan(uint64_t{row} * vocabulary, vocabulary),
+                  tokens[position + row + 1]);
+@@ -252,6 +329,12 @@ void runWindow(model::Runtime &executor, std::span<const uint32_t> tokens, Windo
+   }
+   executor.end(id);
+   const double totalSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
++  if (train || selectorTrace) {
++    examples.close();
++    std::printf("window end=%u final_position=%u seconds=%.2f\n", window.end, position, totalSeconds);
++    std::fflush(stdout);
++    return;
++  }
+ 
+   const std::string path = output + "-" + std::to_string(window.end) + ".f32";
+   logits.write(path);
+@@ -335,7 +418,9 @@ int main(int argc, char **argv) {
+       // blocks (kv::Layout::blockPages), in whole extents.
+       const kv::Layout kvLayout = model.targetKvLayout(format);
+       const uint32_t extentPages = kvLayout.maximumExtentPages();
+-      const uint32_t lanePages = (lastEnd + kRows + kv::kPageTokens - 1) / kv::kPageTokens;
++      const uint32_t contextEnd = (std::getenv("SPLASH_PI_TRAIN_ROWS") || std::getenv("SPLASH_PI_SELECTOR_TRACE")) ? 65536 : lastEnd;
++      require(lastEnd <= contextEnd, "training window exceeds the 64K context");
++      const uint32_t lanePages = (contextEnd + kRows + kv::kPageTokens - 1) / kv::kPageTokens;
+       const uint32_t pageCount = (lanePages * kvLayout.blockPages() + extentPages - 1) / extentPages * extentPages;
+       MemoryGovernor governor(backend, backend.capabilities().recommendedMaxWorkingSetBytes, 1, 1, queryHostMemory,
+                               0);
+diff --git a/runtime/model/Runtime.cpp b/runtime/model/Runtime.cpp
+index 927ccad..29bf05e 100644
+--- a/runtime/model/Runtime.cpp
++++ b/runtime/model/Runtime.cpp
+@@ -5173,13 +5173,30 @@ RuntimeInstrumentation::DraftLattice RuntimeInstrumentation::lastDraftLattice(co
+                       lanes * positions * SPLASH_DRAFT_SAMPLING_MOST_SHARDS * candidates + lane * table;
+   const auto *next = contents<float>(arena.all(DecodeTensor::DraftTreeNext), "draft tree next") +
+                      uint64_t{lane} * SPLASH_TARGET_VERIFY_ROWS * candidates;
+-  return {{ids, ids + cells}, {unary, unary + cells}, {edges, edges + table}, {next, next + candidates}};
++  constexpr uint64_t rank = SPLASH_DRAFT_SELECTOR_RANK;
++  const auto *hidden = contents<uint16_t>(arena.all(DecodeTensor::SelectorHidden), "draft selector hidden") +
++                       (uint64_t{lane} * (positions + 1) + 1) * rank;
++  return {{ids, ids + cells}, {unary, unary + cells}, {edges, edges + table}, {next, next + candidates},
++          {hidden, hidden + positions * rank}};
+ }
+ 
+ uint32_t RuntimeInstrumentation::lastVerifyRows(const Runtime &runtime, uint32_t lane) {
+   return runtime.impl_->laneRows(lane).rows;
+ }
+ 
++RuntimeInstrumentation::VerifiedTree RuntimeInstrumentation::lastVerifiedTree(const Runtime &runtime, uint32_t lane) {
++  const auto &impl = *runtime.impl_;
++  const auto layout = impl.laneRows(lane);
++  const auto &arena = *impl.decodeArena;
++  const auto *tokens = contents<uint32_t>(arena.all(DecodeTensor::InputTokens), "verify tokens") + layout.first;
++  const auto *tree = contents<ops::TreeRow>(arena.all(DecodeTensor::TreeRows), "verify tree") + layout.first;
++  const auto *rates = contents<float>(arena.get(lane, DecodeTensor::ChainRates), "lookup rates");
++  VerifiedTree out{{tokens, tokens + layout.rows}, {}, {rates, rates + SPLASH_TREE_CHAIN_TOKENS * SPLASH_TREE_AGREEMENTS}};
++  for (uint32_t i = 0; i < layout.rows; ++i)
++    out.parents.push_back(tree[i].parent);
++  return out;
++}
++
+ uint32_t RuntimeInstrumentation::lastRetainedRows(const Runtime &runtime, uint32_t lane) {
+   return *contents<uint32_t>(runtime.impl_->decodeArena->get(lane, DecodeTensor::RetainedRows), "retained rows");
+ }
+@@ -5190,6 +5207,19 @@ void RuntimeInstrumentation::forceStepRows(Runtime &runtime, std::optional<uint3
+     runtime.impl_->forcedStep = Runtime::Impl::ForcedStep{.rows = *rows, .laneCap = std::nullopt, .floor = floor};
+ }
+ 
++RuntimeInstrumentation::DraftTrainingRows RuntimeInstrumentation::lastDraftTrainingRows(const Runtime &runtime) {
++  const auto &impl = *runtime.impl_;
++  const auto &layout = impl.geometry.draft;
++  const auto read = [&](DecodeTensor tensor, uint32_t width) -> std::span<const uint16_t> {
++    const auto *ptr = contents<uint16_t>(impl.decodeArena->all(tensor), "draft training rows");
++    return {ptr, size_t{ExecutionLimits::draftQueryRows} * width};
++  };
++  return {read(DecodeTensor::DraftIntermediate, layout.intermediateSize),
++          read(DecodeTensor::DraftDynamic, layout.dynamicSize),
++          read(layout.layers & 1 ? DecodeTensor::DraftHidden1 : DecodeTensor::DraftHidden0, layout.hiddenSize),
++          read(DecodeTensor::DraftFinalHidden, layout.hiddenSize)};
++}
++
+ void RuntimeInstrumentation::skipDraft(Runtime &runtime, std::optional<uint32_t> laneRows) {
+   if (laneRows && (!*laneRows || *laneRows > ExecutionLimits::targetVerifyRows))
+     throw std::invalid_argument("a plain step takes 1 to a verify block's rows a lane");
+diff --git a/runtime/model/RuntimeInstrumentation.hpp b/runtime/model/RuntimeInstrumentation.hpp
+index 52d8a27..73380fa 100644
+--- a/runtime/model/RuntimeInstrumentation.hpp
++++ b/runtime/model/RuntimeInstrumentation.hpp
+@@ -55,12 +55,23 @@ public:
+     std::vector<float> unary;
+     std::vector<float> edges;
+     std::vector<float> first;
++    std::vector<uint16_t> selectorHidden;  // BF16, proposal positions only
+   };
+   [[nodiscard]] static DraftLattice lastDraftLattice(const Runtime &runtime, uint32_t lane, uint32_t lanes);
++  // Final draft MLP and norm, lane zero of a single-lane step, in their native BF16 layout.
++  struct DraftTrainingRows {
++    std::span<const uint16_t> intermediate, dynamic, residualAfterConvolution, normalized;
++  };
++  [[nodiscard]] static DraftTrainingRows lastDraftTrainingRows(const Runtime &runtime);
+   // The rows batch lane `lane` of the last decode step verified, its rows of
+   // the step as its selector laid them out (ops::DraftSelector::
+   // addVerifyRows), until the next command that selects.
+   [[nodiscard]] static uint32_t lastVerifyRows(const Runtime &runtime, uint32_t lane);
++  struct VerifiedTree {
++    std::vector<uint32_t> tokens, parents;
++    std::vector<float> lookupRates;
++  };
++  [[nodiscard]] static VerifiedTree lastVerifiedTree(const Runtime &runtime, uint32_t lane);
+   // The path of the rows batch lane `lane` of the last decode step retained,
+   // a bit a row of its rows from its first (metal/abi/VerifyTree.h): a chain
+   // of r rows is its first r bits; until the next command that selects.

@@ -1,0 +1,5 @@
+给原创节奏游戏《节拍邮局》实现可复现的双轨长按判定和比赛回放。保留教学关的 tap_score(note_ms, press_ms) 和旧 JSON 命令行格式。新增 stage.judge(notes, events, until)，返回 {"score":整数,"results":{音符id:状态}}，状态用 pending、holding、hit、miss。notes 的元素有唯一字符串 id、lane（0 或 1）、整数 start，以及长按音符才有的整数 end（严格大于 start）；时间均为非负毫秒。events 元素有 lane、time 和 kind（down 或 up）。until 为截止时间。整数参数均拒绝 bool，输入格式错误抛 ValueError，不修改输入。
+
+按时间稳定处理不晚于 until 的事件，相同时刻沿用 events 中原次序。每条轨独立，按住时重复 down 忽略，up 使该轨松开。down 在该轨尚未开始的音符里选与 start 相差至多 40ms 的最近一个，相同距离优先 start 更早、再按 id 字典序。短音符立即 hit 得 100 分。长音符开始后为 holding，首次 up 须距 end 至多 40ms 才 hit 得 200 分，过早松手或超时都 miss 且没有分。尚未开始的音符在 start+40 之后 miss，holding 的在 end+40 之后 miss；恰在边界仍有效。空击无惩罚。每个音符仅结算一次，截止时间之后的输入不能改变本次结果。
+
+让 replay.py 在收到含 notes、events、until 的 JSON 时走新的比赛回放路径并打印结果，原教学关格式照常工作。非法输入写 stderr 并退出 2。补充覆盖重叠窗口、双轨、长按与截止时间的标准库测试，实际运行。

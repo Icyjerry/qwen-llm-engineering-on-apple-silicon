@@ -1,0 +1,154 @@
+diff --git a/dev/benchmarks/gguf_moe_benchmark.mm b/dev/benchmarks/gguf_moe_benchmark.mm
+index 8bdd30d..7b52750 100644
+--- a/dev/benchmarks/gguf_moe_benchmark.mm
++++ b/dev/benchmarks/gguf_moe_benchmark.mm
+@@ -56,6 +56,8 @@
+ #include <cstdint>
+ #include <cstdio>
+ #include <cstring>
++#include <cstdlib>
++#include <fstream>
+ #include <iostream>
+ #include <map>
+ #include <numeric>
+@@ -125,6 +127,11 @@ int timing(MetalBackend &backend, const MoeShape &shape, uint32_t rounds, bool i
+   gguf.chunks = splash::ops::residentExpertChunks(gguf);
+   const std::array<const BlockMoeWeights *, 1> blocks{&gguf};
+   const uint32_t routerFormat = splash::ops::moeRouterFormat(blocks);
++  std::ifstream replay;
++  if (const char *path = std::getenv("SPLASH_M3_ROUTE_TRACE")) {
++    replay.open(path);
++    if (!replay) throw std::runtime_error("cannot open routed-expert trace");
++  }
+   // Rows whose expert e scores 4 x[e]: the first E inputs rank the experts, the row's routes at 1 - 0.05 rank and the
+   // others below 0.05.
+   const auto input = [&](uint32_t rows, Routing routing, uint32_t laneRows) {
+@@ -133,10 +140,19 @@ int timing(MetalBackend &backend, const MoeShape &shape, uint32_t rounds, bool i
+     std::vector<uint32_t> experts(E);
+     std::iota(experts.begin(), experts.end(), 0u);
+     const uint32_t pool = routing == Routing::Pooled ? kPoolTopK * topK : E;
++    if (replay.is_open()) {
++      uint32_t layer, tracedRows, distinct;
++      if (!(replay >> layer >> tracedRows >> distinct) || tracedRows != rows || distinct > E)
++        throw std::runtime_error("invalid routing header");
++    }
+     for (uint32_t r = 0; r < rows; ++r) {
+       if (routing == Routing::Random || r % laneRows == 0) std::shuffle(experts.begin(), experts.end(), local);
+       std::vector<uint32_t> candidates(experts.begin(), experts.begin() + pool);
+       std::shuffle(candidates.begin(), candidates.end(), local);
++      if (replay.is_open())
++        for (uint32_t rank = 0; rank < topK; ++rank)
++          if (!(replay >> candidates[rank]) || candidates[rank] >= E)
++            throw std::runtime_error("invalid routed expert");
+       for (uint32_t k = 0; k < H; ++k) x[uint64_t{r} * H + k] = bf16(k < E ? 0.05f * unit(local) : unit(local));
+       for (uint32_t rank = 0; rank < topK; ++rank) x[uint64_t{r} * H + candidates[rank]] = bf16(1.0f - 0.05f * rank);
+     }
+@@ -181,6 +197,40 @@ int timing(MetalBackend &backend, const MoeShape &shape, uint32_t rounds, bool i
+     return 100.0 * column / tiles;
+   };
+   const splash::ops::ExecutionPlans plans(backend.capabilities(), splash::ops::Int8Activations::On);
++  if (replay.is_open()) {
++    const char *path = std::getenv("SPLASH_M3_REPLAY_OUTPUT");
++    if (!path) throw std::runtime_error("missing replay output path");
++    std::ofstream out(path, std::ios::binary);
++    out.exceptions(std::ios::badbit | std::ios::failbit);
++    const auto plan = plans.moe(shape, routerFormat, 8, splash::ops::StepKind::Decode);
++    uint64_t three = 0, four = 0, total = 0;
++    while (replay >> std::ws && replay.peek() != std::char_traits<char>::eof()) {
++      auto batch = layers(plan, Routing::Random);
++      const double milliseconds = time(batch);
++      for (const auto &b : batch.buffers) {
++        const auto *d = static_cast<const MoeTileDescriptor *>(b.scratch.tileDescriptors.contents());
++        const auto *routes = static_cast<const uint32_t *>(b.scratch.groupedRoutes.contents());
++        std::vector<std::pair<uint32_t, uint32_t>> rowOffsets;
++        const uint32_t count = *static_cast<const uint32_t *>(b.scratch.tileCount.contents());
++        for (uint32_t i = 0; i < count; ++i) {
++          if (d[i].expert >= E || (d[i].rows != 3 && d[i].rows != 4)) continue;
++          three += d[i].rows == 3;
++          four += d[i].rows == 4;
++          for (uint32_t j = d[i].first_row; j < d[i].first_row + d[i].rows; ++j)
++            rowOffsets.emplace_back(routes[j], j);
++        }
++        std::sort(rowOffsets.begin(), rowOffsets.end());
++        const auto *v = static_cast<const uint16_t *>(b.scratch.expertIntermediate.contents());
++        for (const auto &entry : rowOffsets)
++          out.write(reinterpret_cast<const char *>(v + uint64_t{entry.second} * I), I * sizeof(*v));
++      }
++      total += batch.buffers.size();
++      printf("step_layers %llu gpu_ms_per_layer %.6f\n", static_cast<unsigned long long>(total), milliseconds);
++    }
++    printf("three_row_tiles %llu four_row_tiles %llu\n", static_cast<unsigned long long>(three),
++           static_cast<unsigned long long>(four));
++    return 0;
++  }
+   printf("%s, GPU family %u, %u cores: MoE %ux%u, %u experts, top %u, %s router, %u shared slice(s)%s, %s/%s/%s, "
+          "median GPU ms per layer of %u rounds\n",
+          backend.capabilities().deviceName.c_str(), backend.capabilities().appleGpuFamily,
+diff --git a/runtime/metal/MetalBackend.mm b/runtime/metal/MetalBackend.mm
+index e7d91da..97c803c 100644
+--- a/runtime/metal/MetalBackend.mm
++++ b/runtime/metal/MetalBackend.mm
+@@ -1368,6 +1368,7 @@ struct MetalBackend::Impl {
+     // Allocations hold it weakly: they may outlive the backend.
+     std::shared_ptr<Residency> residency;
+     __strong id<MTLLibrary> library = nil;
++    __strong id<MTLLibrary> trialGateUpLibrary = nil;
+     // Looked up for every dispatch when its command is prepared, which the
+     // GPU may be waiting for; a hit allocates nothing. Used only by the
+     // submitting thread.
+@@ -1485,7 +1486,9 @@ struct MetalBackend::Impl {
+                 @autoreleasepool {
+                     const auto started = AwakeClock::now();
+                     try {
+-                        created[index].pipeline = createPipeline(device, library, requested[index].name,
++                        id<MTLLibrary> source = trialGateUpLibrary && requested[index].name == "moe_expert_gguf_m8_gate_up"
++                            ? trialGateUpLibrary : library;
++                        created[index].pipeline = createPipeline(device, source, requested[index].name,
+                                                                  requested[index].constants, staged);
+                     } catch (...) {
+                         created[index].failure = std::current_exception();
+@@ -2456,6 +2459,17 @@ MetalBackend::MetalBackend(std::string metallibPath, double residencyKeepAliveSe
+                     DISPATCH_AUTORELEASE_FREQUENCY_WORK_ITEM))];
+ 
+         impl_->library = loadLibrary(impl_->device, metallibPath);
++        if (const char *path = std::getenv("SPLASH_M3_GATE_UP_SOURCE")) {
++            NSError *error = nil;
++            NSString *source = [NSString stringWithContentsOfFile:checkedNSString(path, "gate/up source path")
++                                                          encoding:NSUTF8StringEncoding error:&error];
++            if (!source) throw MetalBackendError("read gate/up trial: " + errorDescription(error));
++            MTLCompileOptions *options = [MTLCompileOptions new];
++            options.languageVersion = MTLLanguageVersion4_0;
++            impl_->trialGateUpLibrary = [impl_->device newLibraryWithSource:source options:options error:&error];
++            if (!impl_->trialGateUpLibrary) throw MetalBackendError("compile gate/up trial: " + errorDescription(error));
++            logLine("Gate/up trial source: ", path);
++        }
+         impl_->hostStepLibraryPath =
+             std::filesystem::path(metallibPath).replace_filename(kHostStepLibrary).string();
+         // Ending residency dispatches a kernel built here, so no pipeline or
+diff --git a/runtime/metal/kernels/shared/moe_gguf.metal b/runtime/metal/kernels/shared/moe_gguf.metal
+index 5dbe154..0cb229c 100644
+--- a/runtime/metal/kernels/shared/moe_gguf.metal
++++ b/runtime/metal/kernels/shared/moe_gguf.metal
+@@ -200,6 +200,22 @@ kernel void moe_expert_gguf_gate_up(device bfloat *input [[buffer(0)]],
+             float(bfloat(sum(at(row)) * scale)), float(gate[at(row) * GGUF_STAGED_COLUMNS + simd_lane])));
+   };
+   const auto parked = [&](uint row) { return moe_partition_total<Partitions>(stage, up ? 1 : 0, row, simd_lane); };
++  // A Qwen4 routed expert can have just three or four of the eight verify rows.
++  // Read those input rows in routing order and share each decoded weight across them.
++  if constexpr (Rows == 8 && Partitions == 1 && Tables == 1 && Shared == 1) {
++    if (kMoeColumnTiles && p.input_rows == 8 && tile.expert < p.experts &&
++        tile.rows >= 3 && tile.rows <= 4 &&
++        p.gate_routed_format == GGUF_FMT_AF4G64 && p.up_routed_format == GGUF_FMT_AF4G64) {
++      device const bfloat *active[4];
++      for (uint row = 0; row < tile.rows; ++row)
++        active[row] = input + ulong(input_row(row)) * K;
++      float sums[4];
++      column_dot_rows<FmtAF4G64, 4>([&](uint r) { return active[r]; }, tile.rows, K, s.w0, s.w1,
++                                   s.meta, origin + simd_lane, first, last, table, sums);
++      finish(tile.rows, [&](uint row) { return sums[row]; }, [](uint row) { return row; });
++      return;
++    }
++  }
+   if (kMoeColumnTiles && moe_column_tile(tiles, t)) {
+     MoeColumnRows x;
+     for (uint row = 0; row < GGUF_COLUMN_ROWS; ++row)

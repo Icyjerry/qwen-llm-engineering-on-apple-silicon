@@ -1,0 +1,91 @@
+{
+  "short_run_labels": {
+    "omlx_mtp": "rc1-1207-mtp-auto-ram",
+    "omlx_dflash2": "final-b4-adaptive-64k",
+    "splash_auto": "splash178-auto-ram-64k",
+    "splash_full": "splash178-all-ram-int8-t1"
+  },
+  "training_tree_opportunities_by_task": {
+    "ledger": {
+      "cycles": 921,
+      "recoverable": 518,
+      "unexpanded_last_node": 239
+    },
+    "slots": {
+      "cycles": 505,
+      "recoverable": 310,
+      "unexpanded_last_node": 152
+    },
+    "harbor": {
+      "cycles": 1098,
+      "recoverable": 628,
+      "unexpanded_last_node": 285
+    },
+    "tides": {
+      "cycles": 598,
+      "recoverable": 414,
+      "unexpanded_last_node": 181
+    }
+  },
+  "tree_example": {
+    "case": "lantern",
+    "validation_cycle": 406,
+    "stock_paths": [
+      "R",
+      "RD",
+      "RDE",
+      "RDEF",
+      "RDG",
+      "RDH",
+      "RA",
+      "RAB"
+    ],
+    "rerank_paths": [
+      "R",
+      "RD",
+      "RA",
+      "RDE",
+      "RAB",
+      "RDEF",
+      "RDG",
+      "RABC"
+    ],
+    "stock_matched_path": "RAB",
+    "rerank_matched_path": "RABC",
+    "new_rows": 1
+  },
+  "pi_reference": [
+    {
+      "case": "python-lease",
+      "pi_tokens": 3622,
+      "wall_s": 23.376,
+      "passed": true
+    },
+    {
+      "case": "go-tower",
+      "pi_tokens": 17141,
+      "wall_s": 119.374,
+      "passed": true
+    }
+  ],
+  "lora": {
+    "sessions": 6,
+    "tasks": 4,
+    "segments": 33,
+    "blocks": 1730,
+    "positions_by_kind": {
+      "thinking": 6104,
+      "answer_or_tool": 6006
+    },
+    "rank": 8,
+    "A_shape": [
+      6144,
+      8
+    ],
+    "B_shape": [
+      8,
+      2048
+    ],
+    "trainable_parameters": 65536
+  }
+}

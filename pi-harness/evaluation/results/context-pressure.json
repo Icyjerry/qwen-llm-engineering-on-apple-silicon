@@ -1,0 +1,36 @@
+{
+  "personal": {
+    "phase_and_final_checks": [
+      true,
+      true,
+      false
+    ],
+    "attempts": 2,
+    "model_cli_exit": 0,
+    "max_input": 64081,
+    "compactions": 3,
+    "pi_response_count": 9,
+    "engine_response_count": 10,
+    "token_counts_aligned": false,
+    "saved_note_exists": true,
+    "selected_note_rows_verified_literal": 4,
+    "requested_result_exists": false
+  },
+  "stock": {
+    "phase_and_final_checks": [
+      true,
+      true,
+      false
+    ],
+    "attempts": 2,
+    "model_cli_exit": 0,
+    "max_input": 65530,
+    "compactions": 3,
+    "pi_response_count": 9,
+    "engine_response_count": 12,
+    "token_counts_aligned": false,
+    "saved_note_exists": true,
+    "selected_note_rows_verified_literal": 4,
+    "requested_result_exists": false
+  }
+}

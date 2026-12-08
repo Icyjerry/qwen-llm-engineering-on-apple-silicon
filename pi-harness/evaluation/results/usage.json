@@ -1,0 +1,80 @@
+{
+  "daily": {
+    "sessions": 4,
+    "user_turns": 10,
+    "explicit_resume": 0,
+    "source_topic": 0,
+    "readable_final_log": 3,
+    "sessions_changed_files": 2,
+    "sessions_with_final_check": 0,
+    "sessions_with_any_error": 1,
+    "sessions_with_aborted_turn": 1,
+    "sessions_with_model_error": 1,
+    "multiple_leaves": 0
+  },
+  "turn_lengths": {
+    "sessions": 4,
+    "user_turns": 10,
+    "turns_per_session_sorted": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "at_most_8_characters": 7,
+    "followup_turns": 6,
+    "unique_messages": 6,
+    "greeting_only": 4,
+    "mentions_svg": 1,
+    "mentions_game_or_play": 1
+  },
+  "daily_roles": {
+    "user": 10,
+    "assistant": 16,
+    "toolResult": 6
+  },
+  "daily_tools": {
+    "write": 2,
+    "bash": 3,
+    "edit": 1
+  },
+  "daily_stops": {
+    "stop": 8,
+    "toolUse": 6,
+    "aborted": 1,
+    "error": 1
+  },
+  "benchmark_runs": 99,
+  "benchmark_tasks": 21,
+  "benchmark_variants": 64,
+  "sample_of_latest_high_runs": {
+    "cases": 21,
+    "request_counts": {
+      "user": 24,
+      "assistant": 218,
+      "toolResult": 231,
+      "requests": 218,
+      "requests_with_past_thinking": 150
+    },
+    "tools": {
+      "bash": 81,
+      "read": 57,
+      "write": 49,
+      "edit": 44
+    },
+    "tool_errors": {
+      "bash": 9,
+      "edit": 1
+    },
+    "calls_per_reply": {
+      "1": 170,
+      "3": 9,
+      "0": 24,
+      "2": 13,
+      "4": 2
+    },
+    "median_initial_tokens": 5471,
+    "median_system_characters": 17774,
+    "median_skill_count": 25
+  }
+}

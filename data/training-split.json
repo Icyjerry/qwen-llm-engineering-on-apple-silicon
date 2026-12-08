@@ -1,0 +1,42 @@
+{
+  "train": [
+    [
+      "ledger",
+      "high-power"
+    ],
+    [
+      "slots",
+      "high-power"
+    ],
+    [
+      "harbor",
+      "game-base"
+    ],
+    [
+      "tides",
+      "game-code"
+    ],
+    [
+      "ledger",
+      "disk-off"
+    ],
+    [
+      "harbor",
+      "game-batch"
+    ]
+  ],
+  "validation": [
+    [
+      "graph",
+      "high-power"
+    ],
+    [
+      "lantern",
+      "repeat-ablation"
+    ]
+  ],
+  "untouched_pi_tests": [
+    "beacon",
+    "leases"
+  ]
+}

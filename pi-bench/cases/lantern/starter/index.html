@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折光花园</title>
+<style>
+body{margin:0;background:#122828;color:#e4ead5;font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{padding:28px}h1{font-size:2rem;letter-spacing:.05em}#board{font-family:monospace;line-height:1.22;font-size:clamp(24px,5vw,44px);letter-spacing:.14em;color:#f2d17b}button{font:inherit;margin-right:.4rem;padding:.45rem .9rem;border-radius:.4rem}
+</style>
+<main><h1>折光花园</h1><pre id="board" aria-label="花园地图"></pre><p id="status"></p>
+<div id="history"></div><p>方向键移动，收集花园中的光点。</p></main>
+<script type="module" src="./ui.mjs"></script>
+</html>

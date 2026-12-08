@@ -1,0 +1,730 @@
+{
+  "initial": [
+    {
+      "suite": "go",
+      "symbol": "findRunnable",
+      "public_file": "runtime/proc.go",
+      "oracle_line": 3404,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.2703,
+        0.175,
+        0.1793
+      ],
+      "median_s": 0.1793,
+      "partial": true,
+      "files_scanned": 600
+    },
+    {
+      "suite": "go",
+      "symbol": "mallocgc",
+      "public_file": "runtime/malloc.go",
+      "oracle_line": 1067,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.1782,
+        0.1743,
+        0.174
+      ],
+      "median_s": 0.1743,
+      "partial": true,
+      "files_scanned": 600
+    },
+    {
+      "suite": "go",
+      "symbol": "entersyscallblock",
+      "public_file": "runtime/proc.go",
+      "oracle_line": 4830,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.1796,
+        0.1745,
+        0.1729
+      ],
+      "median_s": 0.1745,
+      "partial": true,
+      "files_scanned": 600
+    },
+    {
+      "suite": "go",
+      "symbol": "pollDesc",
+      "public_file": "runtime/netpoll.go",
+      "oracle_line": 75,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.1711,
+        0.177,
+        0.1757
+      ],
+      "median_s": 0.1757,
+      "partial": true,
+      "files_scanned": 600
+    },
+    {
+      "suite": "go",
+      "symbol": "sudog",
+      "public_file": "runtime/runtime2.go",
+      "oracle_line": 404,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.1768,
+        0.1757,
+        0.1833
+      ],
+      "median_s": 0.1768,
+      "partial": true,
+      "files_scanned": 600
+    },
+    {
+      "suite": "python",
+      "symbol": "Popen.communicate",
+      "public_file": "subprocess.py",
+      "oracle_line": 1351,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0458,
+        0.0423,
+        0.0423
+      ],
+      "median_s": 0.0423,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "python",
+      "symbol": "ArgumentParser.parse_args",
+      "public_file": "argparse.py",
+      "oracle_line": 2148,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0428,
+        0.0425,
+        0.0422
+      ],
+      "median_s": 0.0425,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "python",
+      "symbol": "BaseEventLoop.create_connection",
+      "public_file": "asyncio/base_events.py",
+      "oracle_line": 1065,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0437,
+        0.0445,
+        0.0459
+      ],
+      "median_s": 0.0445,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "python",
+      "symbol": "_find_and_load_unlocked",
+      "public_file": "importlib/_bootstrap.py",
+      "oracle_line": 1205,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0451,
+        0.0444,
+        0.0443
+      ],
+      "median_s": 0.0444,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "python",
+      "symbol": "get_platform",
+      "public_file": "sysconfig/__init__.py",
+      "oracle_line": 652,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0437,
+        0.0428,
+        0.0416
+      ],
+      "median_s": 0.0428,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "llvm",
+      "symbol": "SmallVectorTemplateCommon",
+      "public_file": "llvm/ADT/SmallVector.h",
+      "oracle_line": 122,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0418,
+        0.042,
+        0.0427
+      ],
+      "median_s": 0.042,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "llvm",
+      "symbol": "report_bad_alloc_error",
+      "public_file": "llvm/Support/ErrorHandling.h",
+      "oracle_line": 135,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0423,
+        0.0417,
+        0.0417
+      ],
+      "median_s": 0.0417,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getFirstNonPHIIt",
+      "public_file": "llvm/IR/BasicBlock.h",
+      "oracle_line": 295,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0415,
+        0.0421,
+        0.042
+      ],
+      "median_s": 0.042,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getOrInsertComdat",
+      "public_file": "llvm/IR/Module.h",
+      "oracle_line": 504,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0433,
+        0.0454,
+        0.0442
+      ],
+      "median_s": 0.0442,
+      "partial": false,
+      "files_scanned": 0
+    },
+    {
+      "suite": "llvm",
+      "symbol": "buildThinLTOPreLinkDefaultPipeline",
+      "public_file": "llvm/Passes/PassBuilder.h",
+      "oracle_line": 279,
+      "passes": [
+        false,
+        false,
+        false
+      ],
+      "wall_s": [
+        0.0444,
+        0.0446,
+        0.0443
+      ],
+      "median_s": 0.0444,
+      "partial": false,
+      "files_scanned": 0
+    }
+  ],
+  "tuned-dev": [
+    {
+      "suite": "go",
+      "symbol": "findRunnable",
+      "public_file": "runtime/proc.go",
+      "oracle_line": 3404,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        1.3016,
+        0.4825,
+        0.4776
+      ],
+      "median_s": 0.4825,
+      "partial": false,
+      "files_scanned": 4
+    },
+    {
+      "suite": "go",
+      "symbol": "mallocgc",
+      "public_file": "runtime/malloc.go",
+      "oracle_line": 1067,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.493,
+        0.5152,
+        0.4869
+      ],
+      "median_s": 0.493,
+      "partial": false,
+      "files_scanned": 31
+    },
+    {
+      "suite": "go",
+      "symbol": "entersyscallblock",
+      "public_file": "runtime/proc.go",
+      "oracle_line": 4830,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4565,
+        0.4062,
+        0.407
+      ],
+      "median_s": 0.407,
+      "partial": false,
+      "files_scanned": 7
+    },
+    {
+      "suite": "go",
+      "symbol": "pollDesc",
+      "public_file": "runtime/netpoll.go",
+      "oracle_line": 75,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4064,
+        0.3991,
+        0.4027
+      ],
+      "median_s": 0.4027,
+      "partial": false,
+      "files_scanned": 16
+    },
+    {
+      "suite": "go",
+      "symbol": "sudog",
+      "public_file": "runtime/runtime2.go",
+      "oracle_line": 404,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4038,
+        0.4024,
+        0.4118
+      ],
+      "median_s": 0.4038,
+      "partial": false,
+      "files_scanned": 14
+    },
+    {
+      "suite": "python",
+      "symbol": "Popen.communicate",
+      "public_file": "subprocess.py",
+      "oracle_line": 1351,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.6472,
+        0.4858,
+        0.4777
+      ],
+      "median_s": 0.4858,
+      "partial": false,
+      "files_scanned": 55
+    },
+    {
+      "suite": "python",
+      "symbol": "ArgumentParser.parse_args",
+      "public_file": "argparse.py",
+      "oracle_line": 2148,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.3895,
+        0.3865,
+        0.3823
+      ],
+      "median_s": 0.3865,
+      "partial": false,
+      "files_scanned": 49
+    },
+    {
+      "suite": "python",
+      "symbol": "BaseEventLoop.create_connection",
+      "public_file": "asyncio/base_events.py",
+      "oracle_line": 1065,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4142,
+        0.4131,
+        0.4129
+      ],
+      "median_s": 0.4131,
+      "partial": false,
+      "files_scanned": 40
+    },
+    {
+      "suite": "python",
+      "symbol": "_find_and_load_unlocked",
+      "public_file": "importlib/_bootstrap.py",
+      "oracle_line": 1205,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.1679,
+        0.1744,
+        0.1724
+      ],
+      "median_s": 0.1724,
+      "partial": false,
+      "files_scanned": 1
+    },
+    {
+      "suite": "python",
+      "symbol": "get_platform",
+      "public_file": "sysconfig/__init__.py",
+      "oracle_line": 652,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.1713,
+        0.1766,
+        0.1795
+      ],
+      "median_s": 0.1766,
+      "partial": false,
+      "files_scanned": 11
+    }
+  ],
+  "heldout": [
+    {
+      "suite": "llvm",
+      "symbol": "SmallVectorTemplateCommon",
+      "public_file": "llvm/ADT/SmallVector.h",
+      "oracle_line": 122,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.8938,
+        0.4208,
+        0.4248
+      ],
+      "median_s": 0.4248,
+      "partial": false,
+      "files_scanned": 1
+    },
+    {
+      "suite": "llvm",
+      "symbol": "report_bad_alloc_error",
+      "public_file": "llvm/Support/ErrorHandling.h",
+      "oracle_line": 135,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4093,
+        0.41,
+        0.4096
+      ],
+      "median_s": 0.4096,
+      "partial": false,
+      "files_scanned": 2
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getFirstNonPHIIt",
+      "public_file": "llvm/IR/BasicBlock.h",
+      "oracle_line": 295,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.414,
+        0.411,
+        0.4082
+      ],
+      "median_s": 0.411,
+      "partial": false,
+      "files_scanned": 2
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getOrInsertComdat",
+      "public_file": "llvm/IR/Module.h",
+      "oracle_line": 504,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4112,
+        0.3561,
+        0.3946
+      ],
+      "median_s": 0.3946,
+      "partial": false,
+      "files_scanned": 3
+    },
+    {
+      "suite": "llvm",
+      "symbol": "buildThinLTOPreLinkDefaultPipeline",
+      "public_file": "llvm/Passes/PassBuilder.h",
+      "oracle_line": 279,
+      "passes": [
+        true,
+        true,
+        true
+      ],
+      "wall_s": [
+        0.4057,
+        0.3843,
+        0.3468
+      ],
+      "median_s": 0.3843,
+      "partial": false,
+      "files_scanned": 1
+    }
+  ],
+  "rg": [
+    {
+      "suite": "go",
+      "symbol": "findRunnable",
+      "expected_line_rank": 4,
+      "rows": 24,
+      "bytes": 2070,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1563
+    },
+    {
+      "suite": "go",
+      "symbol": "mallocgc",
+      "expected_line_rank": 36,
+      "rows": 171,
+      "bytes": 14928,
+      "full_found": true,
+      "first_20": false,
+      "median_s": 0.1554
+    },
+    {
+      "suite": "go",
+      "symbol": "entersyscallblock",
+      "expected_line_rank": 10,
+      "rows": 22,
+      "bytes": 1733,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1553
+    },
+    {
+      "suite": "go",
+      "symbol": "pollDesc",
+      "expected_line_rank": 34,
+      "rows": 103,
+      "bytes": 8212,
+      "full_found": true,
+      "first_20": false,
+      "median_s": 0.1557
+    },
+    {
+      "suite": "go",
+      "symbol": "sudog",
+      "expected_line_rank": 46,
+      "rows": 82,
+      "bytes": 5865,
+      "full_found": true,
+      "first_20": false,
+      "median_s": 0.167
+    },
+    {
+      "suite": "python",
+      "symbol": "Popen.communicate",
+      "expected_line_rank": 20,
+      "rows": 262,
+      "bytes": 22257,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.0571
+    },
+    {
+      "suite": "python",
+      "symbol": "ArgumentParser.parse_args",
+      "expected_line_rank": 3,
+      "rows": 369,
+      "bytes": 29779,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.0533
+    },
+    {
+      "suite": "python",
+      "symbol": "BaseEventLoop.create_connection",
+      "expected_line_rank": 1,
+      "rows": 176,
+      "bytes": 17185,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.0529
+    },
+    {
+      "suite": "python",
+      "symbol": "_find_and_load_unlocked",
+      "expected_line_rank": 1,
+      "rows": 2,
+      "bytes": 187,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.0525
+    },
+    {
+      "suite": "python",
+      "symbol": "get_platform",
+      "expected_line_rank": 5,
+      "rows": 41,
+      "bytes": 3592,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.0529
+    },
+    {
+      "suite": "llvm",
+      "symbol": "SmallVectorTemplateCommon",
+      "expected_line_rank": 1,
+      "rows": 9,
+      "bytes": 832,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1456
+    },
+    {
+      "suite": "llvm",
+      "symbol": "report_bad_alloc_error",
+      "expected_line_rank": 1,
+      "rows": 4,
+      "bytes": 339,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1391
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getFirstNonPHIIt",
+      "expected_line_rank": 4,
+      "rows": 9,
+      "bytes": 873,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1364
+    },
+    {
+      "suite": "llvm",
+      "symbol": "getOrInsertComdat",
+      "expected_line_rank": 2,
+      "rows": 3,
+      "bytes": 212,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1402
+    },
+    {
+      "suite": "llvm",
+      "symbol": "buildThinLTOPreLinkDefaultPipeline",
+      "expected_line_rank": 1,
+      "rows": 2,
+      "bytes": 201,
+      "full_found": true,
+      "first_20": true,
+      "median_s": 0.1418
+    }
+  ]
+}

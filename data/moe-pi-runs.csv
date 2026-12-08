@@ -1,0 +1,9 @@
+case,round,variant,passed,wall_s,project_ok,independent_ok
+leases,1,stock,true,58.01,True,True
+leases,1,moe34,true,27.405,True,True
+beacon,1,moe34,false,183.092,True,False
+beacon,1,stock,true,171.4,True,True
+leases,2,moe34,true,34.685,True,True
+leases,2,stock,true,73.89,True,True
+beacon,2,stock,true,130.689,True,True
+beacon,2,moe34,false,208.217,True,False

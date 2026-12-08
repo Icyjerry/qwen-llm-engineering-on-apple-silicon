@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Launch the optional local Pi profile or use a deterministic helper."""
+import os
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+args = sys.argv[1:]
+if args and args[0] in ("-h", "--help"):
+    print("""pi-qwen [Pi options] [prompt]          本地 Qwen4、High Thinking
+pi-qwen --context-hints [Pi options]    启用实验中的自动源码位置和“继续”记录
+pi-qwen --repo-tools [Pi options]      增加按符号查源码的工具
+pi-qwen --bench-tool [Pi options]      增加显式的配对实验分析工具
+pi-qwen compare FILE --baseline A --candidate B
+pi-qwen code [--file PATH] [--body] [--refs] [SYMBOL ...]
+pi-qwen log SESSION.jsonl [LEAF_ID]
+pi-qwen run --task '目标' --tries 3 --minutes 30 -- CHECK [ARG ...]
+pi-qwen run --resume RUN_ID
+使用 pi --help 查看 Pi 原生选项。""")
+    sys.exit(0)
+cmd = args[0] if args else ""
+helpers = {"code": "code_view.py", "compare": "compare.py", "log": "show-log.mjs", "run": "verified_run.py"}
+if cmd in helpers:
+    exe = "node" if cmd == "log" else sys.executable
+    argv = [exe] if cmd == "log" else [exe, "-B"]
+    argv += [str(root / helpers[cmd]), *args[1:]]
+else:
+    exe = "pi"
+    argv = [exe, "--provider", "omlx", "--model", "Qwen4-35B-A3B-oQ4e-Splash", "--thinking", "high",
+            "-e", str(root / "client-high.ts"), "-e", str(root / "worklog.ts")]
+    modes = []
+    while args and args[0] in ("--context-hints", "--repo-tools", "--bench-tool"):
+        modes.append(args.pop(0))
+    if "--context-hints" in modes:
+        os.environ["PI_QWEN_CONTEXT_HINTS"] = "1"
+    else:
+        os.environ.pop("PI_QWEN_CONTEXT_HINTS", None)
+    if "--context-hints" in modes or "--repo-tools" in modes:
+        argv += ["-e", str(root / "anchors.ts")]
+    if os.environ.get("PI_QWEN_VERIFY_SIGNAL"):
+        argv += ["-e", str(root / "stall-check.ts")]
+    for flag, extension in (("--repo-tools", "navigate.ts"), ("--bench-tool", "research.ts")):
+        if flag in modes:
+            argv += ["-e", str(root / extension)]
+    argv.extend(args)
+try:
+    os.execvp(exe, argv)
+except OSError as e:
+    sys.exit(f"pi-qwen: {e}")

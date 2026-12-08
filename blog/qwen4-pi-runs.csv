@@ -1,0 +1,9 @@
+order,case,round,variant,passed,wall_s,tokens,engine_tokens,decode_tokens,decode_s,length_limited_replies,compactions
+1,go-tower,1,rerank,true,293.091,53850,55685,55670,261.8115,1,1
+2,go-tower,1,stock,true,112.523,16470,16470,16459,102.803,0,0
+3,python-lease,1,stock,true,56.225,7046,7046,7031,45.9216,0,0
+4,python-lease,1,rerank,true,47.495,5540,5540,5528,37.9377,0,0
+5,python-lease,2,rerank,true,47.506,5542,5542,5530,38.3625,0,0
+6,python-lease,2,stock,true,60.187,7073,7073,7062,50.5297,0,0
+7,go-tower,2,stock,true,115.396,16607,16607,16596,105.9266,0,0
+8,go-tower,2,rerank,true,290.274,54502,55455,55442,261.4581,1,1

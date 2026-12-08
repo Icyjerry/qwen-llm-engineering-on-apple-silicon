@@ -1,0 +1,5 @@
+为现有的可玩浏览器解谜游戏《折光花园》实现相位门和时间回退。直接更新现有网页和游戏逻辑，使我用本地静态服务器打开 index.html 就能玩到。保留已有的 createWorld(rows)、advance(world,direction) 与光点计分。
+
+在 world 中增加 gateOpen，初始 false。进入 ! 开关即翻转，| 门只在开启时可进入，离开开关不会再翻转。保留墙、边界和移动计数规则。新增导出 createSession(rows)，返回带只读语义的 state、canUndo、canRedo 和方法 act(command) 的对象。U/R/D/L 成功移动一格记录一帧，可用 UNDO 与 REDO 逐步恢复位置、地图、分数、步数和门状态。撤销之后新的有效移动会丢弃未来，撞墙或无效命令应保留重做记录。RESET 回到开局并清空两个方向的历史。act 返回当前 state，之前拿到的 state 快照不可被后续动作修改。
+
+把 session 接到网页。保留方向键、现有地图和光点/步数显示，增加 id 为 undo、redo、reset 的三个按钮以及键盘 z、y、r（大小写均可），撤销/重做不可用时相应按钮 disabled。状态 #status 同时显示“门开”或“门关”。请补有代表性的 Node 测试并实际运行；交付应可在普通浏览器中操作，全程无需依赖包。

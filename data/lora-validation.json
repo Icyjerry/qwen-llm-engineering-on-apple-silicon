@@ -1,0 +1,26 @@
+{
+  "stock": {
+    "gold_in_top16": 0.8013257405912773,
+    "teacher1_in_top16": 0.8008848234836936,
+    "unary_top1_gold": 0.5237871042955788,
+    "unary_correct_prefix": 2.8825068005858965
+  },
+  "0.5": {
+    "gold_in_top16": 0.8106821510776313,
+    "teacher1_in_top16": 0.8106821510776313,
+    "unary_top1_gold": 0.5502047648940305,
+    "unary_correct_prefix": 3.1360117179326217
+  },
+  "1": {
+    "gold_in_top16": 0.8063850775715182,
+    "teacher1_in_top16": 0.8072669117866857,
+    "unary_top1_gold": 0.5470062475712193,
+    "unary_correct_prefix": 3.1236137267210715
+  },
+  "extended": {
+    "gold_in_top16": 0.8120049024003826,
+    "teacher1_in_top16": 0.8124458195079665,
+    "unary_top1_gold": 0.5585672435954923,
+    "unary_correct_prefix": 3.1059322033898304
+  }
+}

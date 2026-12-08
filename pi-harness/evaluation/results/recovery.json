@@ -1,0 +1,148 @@
+{
+  "interruption": {
+    "interrupted": true,
+    "first_exit": 130,
+    "first_stage": "interrupted",
+    "first_change": "transpose.cpp",
+    "first_wall_s": 12.851,
+    "resume_wall_s": 43.152,
+    "wall_s": 56.003,
+    "load_s": 10.536,
+    "final_exit": 0,
+    "stage": "passed",
+    "used": 2,
+    "checks": [
+      1,
+      0
+    ],
+    "independent": true,
+    "all_high": true,
+    "context": 65536,
+    "verify": "all",
+    "requests": 11
+  },
+  "identical_write_history": {
+    "personal": {
+      "sessions": 4,
+      "withTrigger": 0,
+      "triggers": 0,
+      "maxStreak": 1,
+      "followingSameWrites": 0,
+      "observedTokensInThoseTurns": 0
+    },
+    "historical_experiments": {
+      "sessions": 96,
+      "withTrigger": 0,
+      "triggers": 0,
+      "maxStreak": 1,
+      "followingSameWrites": 0,
+      "observedTokensInThoseTurns": 0
+    },
+    "new_stress": {
+      "sessions": 1,
+      "withTrigger": 1,
+      "triggers": 1,
+      "maxStreak": 99,
+      "followingSameWrites": 95,
+      "observedTokensInThoseTurns": 46645
+    }
+  },
+  "same_and_fresh_repair": [
+    {
+      "round": 1,
+      "arm": "fresh",
+      "source_entries": 41,
+      "initial": [
+        false,
+        false
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "cli_exit": 0,
+      "elapsed_s": 54.712,
+      "tokens": 6447,
+      "turns": 9,
+      "first_input": 5810,
+      "all_high": true
+    },
+    {
+      "round": 1,
+      "arm": "same",
+      "source_entries": 41,
+      "initial": [
+        false,
+        false
+      ],
+      "final": [
+        true,
+        false
+      ],
+      "cli_exit": 124,
+      "elapsed_s": 99.217,
+      "tokens": 22264,
+      "turns": 47,
+      "first_input": 14254,
+      "all_high": true
+    },
+    {
+      "round": 2,
+      "arm": "fresh",
+      "source_entries": 41,
+      "initial": [
+        false,
+        false
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "cli_exit": 0,
+      "elapsed_s": 55.233,
+      "tokens": 7421,
+      "turns": 10,
+      "first_input": 5810,
+      "all_high": true,
+      "fixed_feedback": true
+    },
+    {
+      "round": 2,
+      "arm": "same",
+      "source_entries": 41,
+      "initial": [
+        false,
+        false
+      ],
+      "final": [
+        true,
+        false
+      ],
+      "cli_exit": 124,
+      "elapsed_s": 99.21,
+      "tokens": 19937,
+      "turns": 66,
+      "first_input": 14254,
+      "all_high": true,
+      "fixed_feedback": true
+    }
+  ],
+  "guard-live": {
+    "from_real_prefix": 41,
+    "original_trace_intact": true,
+    "fresh_trace": true,
+    "used": 2,
+    "checks": [
+      1,
+      0
+    ],
+    "cli_exit": 0,
+    "independent_exit": 0,
+    "wall_s": 90.881,
+    "turns": 9,
+    "all_high": true,
+    "initial_input": 5819,
+    "context": 65536,
+    "verify": "all"
+  }
+}

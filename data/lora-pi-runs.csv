@@ -1,0 +1,9 @@
+case,round,variant,passed,wall_s,tokens,project_ok,independent_ok
+beacon,1,lora,true,129.428,18684,True,True
+beacon,1,stock,true,112.524,16381,True,True
+leases,1,stock,true,69.075,8727,True,True
+leases,1,lora,true,84.502,10351,True,True
+leases,2,lora,true,62.727,7521,True,True
+leases,2,stock,false,141.746,36278,True,False
+beacon,2,stock,true,112.665,16546,True,True
+beacon,2,lora,true,137.919,18822,True,True

@@ -1,0 +1,52 @@
+---
+config:
+  theme: base
+  handDrawnSeed: 7
+  fontFamily: 'PingFang SC, Noto Sans CJK SC, Arial, sans-serif'
+  themeCSS: '.nodeLabel, .edgeLabel, .label, p { font-family: "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif !important; }'
+  themeVariables:
+    fontFamily: 'PingFang SC, Noto Sans CJK SC, sans-serif'
+    fontSize: '17px'
+    lineColor: '#526978'
+    edgeLabelBackground: '#ffffff'
+    primaryTextColor: '#1e303b'
+  flowchart:
+    htmlLabels: true
+    curve: linear
+    nodeSpacing: 23
+    rankSpacing: 27
+    padding: 11
+---
+flowchart TD
+    accTitle: pi-qwen 的三种任务执行路径
+    accDescr: 普通会话进入 Pi，确定性命令直接读文件，run 根据独立验收结果结束或携带诊断恢复。
+    E(["终端 · pi-qwen"])
+    H["compare / code<br/>配对统计、源码定位"]
+    P["Pi 原生会话循环"]
+    R["run · 可恢复运行器<br/>记录任务、会话和预算"]
+    M["本地 Qwen4<br/>oMLX → Splash"]
+    T["Pi 工具<br/>读写文件、Shell"]
+    W[("项目工作区")]
+    C["独立验收命令"]
+    F(["完成"])
+    D["携带失败诊断再进 Pi<br/>原会话或新会话"]
+
+    E --> H
+    E -->|普通会话| P
+    E --> R
+    R -->|启动或接续| P
+    P <-->|请求与回复| M
+    P <-->|调用与结果| T
+    H -.->|读取| W
+    T <-->|读写| W
+    R -->|Pi 返回后| C
+    W -.->|当前产物| C
+    C -->|通过| F
+    C -->|失败且还有预算| D
+
+    classDef native fill:#edf2f8,stroke:#536d88,color:#1e303b,stroke-width:1.5px
+    classDef local fill:#eaf5f2,stroke:#23776c,color:#1e303b,stroke-width:1.5px
+    classDef neutral fill:#f5f7f8,stroke:#71838d,color:#1e303b,stroke-width:1.5px
+    class H,R,C,D local
+    class P,M,T native
+    class E,W,F neutral

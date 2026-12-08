@@ -1,0 +1,8 @@
+{
+  "hardware": "Apple M3 Max",
+  "cpu_cores": 16,
+  "memory_bytes": 68719476736,
+  "macos": "27.0.1",
+  "pi_version": "0.73.0",
+  "splash_release": "1.7.8"
+}

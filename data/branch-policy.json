@@ -1,0 +1,38 @@
+{
+  "shader": "moves3",
+  "sha256": "b4c70254577ca2397f1e1c4d8cd82caf1dda5270d4ba8be3a31e80716b5712bd",
+  "order": [
+    [
+      "B",
+      "beacon"
+    ],
+    [
+      "A",
+      "beacon"
+    ],
+    [
+      "A",
+      "leases"
+    ],
+    [
+      "B",
+      "leases"
+    ],
+    [
+      "B",
+      "leases"
+    ],
+    [
+      "A",
+      "leases"
+    ],
+    [
+      "A",
+      "beacon"
+    ],
+    [
+      "B",
+      "beacon"
+    ]
+  ]
+}
